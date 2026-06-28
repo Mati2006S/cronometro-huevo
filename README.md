@@ -2,6 +2,19 @@
 
 Widget flotante para PC (Windows/macOS) que funciona como cronómetro de cocina para la cocción de huevos. Ventana compacta, frameless, siempre al frente.
 
+## Cómo obtener el instalador
+
+```bash
+git clone https://github.com/Mati2006S/cronometro-huevo.git
+cd cronometro-huevo
+npm install
+npm run dist-win        # Windows (.exe)
+# npm run dist-mac      # macOS (.dmg)
+# npm run dist-linux    # Linux (.AppImage)
+```
+
+El instalador se genera en `dist/`.
+
 ## Stack
 
 | Capa | Tecnología |
@@ -39,10 +52,7 @@ cronometro-huevo/
 ├── electron/                 # (alternativa para desarrollo)
 │   ├── main.js
 │   └── preload.js
-├── package.json
-└── dist/                     # Build de distribución
-    ├── Egg Timer Setup 0.1.0.exe
-    └── win-unpacked/Egg Timer.exe
+└── package.json
 ```
 
 ## Scripts
@@ -103,7 +113,7 @@ Los sonidos se sintetizan en tiempo real — no hay archivos de audio externos.
 npm run dist-win
 ```
 
-Genera en `dist/`:
+Genera en `dist/` (no incluido en el repositorio):
 
 - `Egg Timer Setup 0.1.0.exe` — Instalador NSIS (114 MB)
 - `win-unpacked/Egg Timer.exe` — Versión portable (221 MB)
