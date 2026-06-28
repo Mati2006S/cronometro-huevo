@@ -1,70 +1,131 @@
-# Getting Started with Create React App
+# Egg Timer Desktop Widget
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Widget flotante para PC (Windows/macOS) que funciona como cronómetro de cocina para la cocción de huevos. Ventana compacta, frameless, siempre al frente.
 
-## Available Scripts
+## Stack
 
-In the project directory, you can run:
+| Capa | Tecnología |
+|---|---|
+| UI | React 19 + CSS |
+| Desktop | Electron 42 |
+| Empaquetado | electron-builder 26 |
+| Sonidos | Web Audio API (sintetizados, sin archivos) |
+| Imágenes | PNG / SVG importados como módulos |
 
-### `npm start`
+## Estructura del proyecto
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+```
+cronometro-huevo/
+├── public/
+│   ├── electron.js          # Main process (entry point)
+│   ├── preload.js           # IPC bridge (contextBridge)
+│   ├── icon.png             # App icon (tu huevo normal.png)
+│   └── index.html           # HTML template
+├── src/
+│   ├── assets/images/       # Iconos PNG de huevos
+│   ├── components/
+│   │   ├── EggTimer.js      # Orquestador principal
+│   │   ├── EggSelector.js   # Selector de tipo de huevo
+│   │   ├── TimerDisplay.js  # Círculo de progreso SVG
+│   │   └── Controls.js      # Play/Pause/Reset
+│   ├── hooks/
+│   │   └── useTimer.js      # Lógica del temporizador
+│   ├── utils/
+│   │   └── sounds.js        # Sonidos con Web Audio API
+│   ├── App.js
+│   ├── App.css
+│   ├── index.js
+│   └── index.css
+├── electron/                 # (alternativa para desarrollo)
+│   ├── main.js
+│   └── preload.js
+├── package.json
+└── dist/                     # Build de distribución
+    ├── Egg Timer Setup 0.1.0.exe
+    └── win-unpacked/Egg Timer.exe
+```
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Scripts
 
-### `npm test`
+| Comando | Descripción |
+|---|---|
+| `npm start` | Servidor de desarrollo React (localhost:3000) |
+| `npm run build` | Compilar React a producción en `build/` |
+| `npm run electron` | Abrir Electron con la app empaquetada |
+| `npm run electron-dev` | Dev: React hot-reload + Electron en vivo |
+| `npm run electron-build` | Build + abrir en Electron |
+| `npm run dist-win` | Build + generar instalador `.exe` (NSIS) |
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Ventana
 
-### `npm run build`
+Configuración en `public/electron.js`:
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+| Propiedad | Valor | Efecto |
+|---|---|---|
+| `width/height` | 350×280 | Tamaño compacto |
+| `frame` | `false` | Sin bordes de ventana |
+| `transparent` | `true` | Permite border-radius real |
+| `alwaysOnTop` | `true` | Siempre al frente |
+| `hasShadow` | `true` | Sombra nativa del SO |
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+Arrastrable mediante `-webkit-app-region: drag` en la barra superior.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Presets de cocción
 
-### `npm run eject`
+| Tipo | Tiempo | Ícono |
+|---|---|---|
+| Para copa | 3-4 min | `huevo a la copa.png` |
+| Mollet | 6-7 min | `huevo mollet (termino medio).png` |
+| Duro | 9-10 min | `huevo duro cocido completo.png` |
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## Sonidos (Web Audio API)
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+| Sonido | Disparo | Frecuencias |
+|---|---|---|
+| Click | Todos los botones | 800 Hz, 60ms |
+| Select | Cambiar tipo de huevo | 1200 Hz, 40ms |
+| Warning (≤60s) | Faltan 60s o menos | Do→Mi (523→659 Hz) |
+| Alarm (0s) | Tiempo terminado | Arpegio Do-Mi-Sol-Do |
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+Los sonidos se sintetizan en tiempo real — no hay archivos de audio externos.
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+## Estados visuales
 
-## Learn More
+| Estado | Fondo | Anillo SVG |
+|---|---|---|
+| Normal | Rosa→Lila degradado | Blanco |
+| Warning (≤60s) | Naranja degradado | Amarillo |
+| Finished (0s) | Rosa chicle degradado | Rojo + texto pulsante |
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## Empaquetado para distribución
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+```bash
+npm run dist-win
+```
 
-### Code Splitting
+Genera en `dist/`:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+- `Egg Timer Setup 0.1.0.exe` — Instalador NSIS (114 MB)
+- `win-unpacked/Egg Timer.exe` — Versión portable (221 MB)
 
-### Analyzing the Bundle Size
+Configuración de empaquetado en `package.json` → `"build"`.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+## Desarrollo
 
-### Making a Progressive Web App
+```bash
+# Modo desarrollo (hot reload)
+npm run electron-dev
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+# Probar build local
+npm run electron-build
 
-### Advanced Configuration
+# Generar instalador
+npm run dist-win
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+## Migración a Tauri
 
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+La UI (React) y la lógica de temporizador (`useTimer.js`, sonidos) son 100% reutilizables. Solo cambia la capa nativa:
+- `public/electron.js` → `src-tauri/src/main.rs`
+- `public/preload.js` → comandos Tauri con `#[tauri::command]`
+- `window.electronAPI.*` → `@tauri-apps/api`

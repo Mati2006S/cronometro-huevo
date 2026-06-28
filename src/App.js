@@ -1,25 +1,19 @@
-import logo from './logo.svg';
+/**
+ * App — Punto de entrada de la aplicación React.
+ *
+ * Renderiza el temporizador dentro de un ErrorBoundary para capturar
+ * errores no controlados en cualquier componente hijo y mostrar
+ * una UI de fallback en lugar de una pantalla en blanco.
+ */
+
+import ErrorBoundary from './components/ErrorBoundary';
+import EggTimer from './components/EggTimer';
 import './App.css';
 
-function App() {
+export default function App() {
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <ErrorBoundary>
+      <EggTimer />
+    </ErrorBoundary>
   );
 }
-
-export default App;

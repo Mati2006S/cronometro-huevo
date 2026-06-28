@@ -1,13 +1,32 @@
-body {
+/**
+ * Estilos globales.
+ *
+ * - Importa la fuente Varela Round desde Google Fonts
+ * - Reset de márgenes y padding
+ * - Configura el viewport para ocupar toda la ventana sin scroll
+ *   (la app es un widget de tamaño fijo)
+ * - Fondo transparente para permitir que la ventana frameless
+ *   de Electron muestre bordes redondeados reales
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Varela+Round&display=swap');
+
+* {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Varela Round', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+body {
+  background: transparent;
+  border-radius: 20px;
 }
